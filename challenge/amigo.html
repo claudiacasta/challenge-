@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Amigo Secreto 🎁</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f9f9f9, #d4f1f9);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      width: 400px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "🎄 🎁 🎅";
+      position: absolute;
+      top: -15px;
+      right: -15px;
+      font-size: 2rem;
+      opacity: 0.3;
+      transform: rotate(20deg);
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      color: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ff4e50, #f9d423);
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+    }
+
+    input {
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      width: 65%;
+      margin-bottom: 10px;
+      transition: border 0.3s;
+    }
+    input:focus {
+      border-color: #ff4e50;
+      outline: none;
+    }
+
+    button {
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      margin: 5px 3px;
+      font-weight: 600;
+      transition: transform 0.2s, background 0.3s;
+    }
+    button:hover {
+      transform: scale(1.05);
+    }
+    #agregarBtn {
+      background: #28a745;
+      color: white;
+    }
+    #agregarBtn:hover {
+      background: #218838;
+    }
+    #sortearBtn {
+      background: #ff4e50;
+      color: white;
+    }
+    #sortearBtn:hover {
+      background: #e43e3f;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 15px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    li {
+      padding: 8px 10px;
+      background: #fafafa;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      border-left: 5px solid #f9d423;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: aparecer 0.3s ease;
+    }
+    @keyframes aparecer {
+      from {opacity: 0; transform: translateY(-8px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    li button {
+      background: #dc3545;
+      color: white;
+      font-size: 12px;
+      padding: 5px 8px;
+      margin: 0;
+    }
+    li button:hover {
+      background: #c82333;
+    }
+
+    .resultado {
+      margin-top: 18px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #ff4e50;
+      animation: fadeIn 0.6s ease;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+
+    .error {
+      color:#c00;
+      font-weight:600;
+      margin-top:10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🎁 Juego del Amigo Secreto 🎄</h2>
+
+    <input id="nombreInput" type="text" placeholder="Escribe un nombre" />
+    <br>
+    <button id="agregarBtn" type="button">➕ Agregar</button>
+    <button id="sortearBtn" type="button">🎲 Sortear</button>
+
+    <ul id="listaNombres"></ul>
+
+    <div id="resultado" class="resultado" aria-live="polite"></div>
+    <div id="mensajeError" class="error" role="status" aria-live="assertive"></div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const nombreInput = document.getElementById('nombreInput');
+    const agregarBtn = document.getElementById('agregarBtn');
+    const sortearBtn = document.getElementById('sortearBtn');
+    const listaNombres = document.getElementById('listaNombres');
+    const resultado = document.getElementById('resultado');
+    const mensajeError = document.getElementById('mensajeError');
+
+    let nombres = [];
+
+    function mostrarNombres() {
+      listaNombres.innerHTML = '';
+      nombres.forEach((n, index) => {
+        const li = document.createElement('li');
+        li.textContent = n;
+        const btnEliminar = document.createElement('button');
+        btnEliminar.textContent = '✖';
+        btnEliminar.type = 'button';
+        btnEliminar.addEventListener('click', () => {
+          nombres.splice(index, 1);
+          mostrarNombres();
+        });
+        li.appendChild(btnEliminar);
+        listaNombres.appendChild(li);
+      });
+    }
+
+    function limpiarMensajes() {
+      resultado.textContent = '';
+      mensajeError.textContent = '';
+    }
+
+    agregarBtn.addEventListener('click', () => {
+      limpiarMensajes();
+      const nombre = nombreInput.value.trim();
+      if (nombre === '') {
+        alert('Por favor, ingrese un nombre válido.');
+        mensajeError.textContent = '⚠️ Error: nombre vacío. Ingresa un nombre válido.';
+        return;
+      }
+      nombres.push(nombre);
+      nombreInput.value = '';
+      nombreInput.focus();
+      mostrarNombres();
+    });
+
+    sortearBtn.addEventListener('click', () => {
+      limpiarMensajes();
+      if (nombres.length === 0) {
+        alert('Agrega al menos un nombre antes de sortear.');
+        mensajeError.textContent = '⚠️ No hay nombres para sortear.';
+        return;
+      }
+      const indiceAleatorio = Math.floor(Math.random() * nombres.length);
+      const elegido = nombres[indiceAleatorio];
+      resultado.textContent = '🎉 El amigo secreto es: ' + elegido + ' 🎉';
+    });
+
+    nombreInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        agregarBtn.click();
+      }
+    });
+  });
+  </script>
+</body>
+</html>
